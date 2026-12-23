@@ -1,9 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&display=swap');
 
-:root { font-family: 'Manrope', sans-serif; color: #f4f1eb; background: #080808; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:root {
+  --bg: #f2ebdd;
+  --card: #fbf6ea;
+  --ink: #2a2620;
+  --muted: #655e52;
+  --line: #d9cfbb;
+  --rust: #a2442d;
+  --sage: #8a9a7b;
+  --ochre: #d3a04a;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  --hand: 'Caveat', cursive;
+  font-family: var(--sans);
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: #080808; }
-body { margin: 0; min-width: 320px; background: #080808; }
-button, a { font: inherit; }
-button { border: 0; }
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  /* faint notebook dots */
+  background-image: radial-gradient(#2a262018 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.2; }
+button { font: inherit; }
 a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }

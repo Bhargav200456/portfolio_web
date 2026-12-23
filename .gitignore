@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 *.pdf
 *.png
+
+
+
+# Kept out of Git
+src/firebase.js
+src/Skeleton.jsx
+src/SkillGraph.jsx
+src/useReady.js

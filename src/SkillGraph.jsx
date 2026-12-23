@@ -9,12 +9,12 @@ const start = {
   LangGraph: [72, 70],
   RAG: [190, 45],
   NLP: [45, 185],
-  LLMs: [92, 262],
+  LLMs: [45, 128],
   Neo4j: [290, 92],
   React: [430, 100],
   FastAPI: [440, 270],
   "Node.js": [368, 312],
-  Python: [105, 345],
+  Python: [85, 255],
   Docker: [165, 435],
   Git: [300, 438],
   SQL: [385, 390],
@@ -22,9 +22,9 @@ const start = {
 
 const links = [
   ["Me", "AI & Data"], ["Me", "Full stack"], ["Me", "Tools"],
-  ...["LangGraph", "RAG", "NLP", "LLMs", "Neo4j"].map((n) => ["AI & Data", n]),
+  ...["LangGraph", "RAG", "NLP", "LLMs", "Neo4j", "Python"].map((n) => ["AI & Data", n]),
   ...["React", "FastAPI", "Node.js", "Neo4j"].map((n) => ["Full stack", n]),
-  ...["Python", "Docker", "Git", "SQL"].map((n) => ["Tools", n]),
+  ...["Docker", "Git", "SQL"].map((n) => ["Tools", n]),
 ];
 
 function SkillGraph() {

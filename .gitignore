@@ -29,6 +29,3 @@ dist-ssr
 
 # Kept out of Git
 src/firebase.js
-src/Skeleton.jsx
-src/SkillGraph.jsx
-src/useReady.js

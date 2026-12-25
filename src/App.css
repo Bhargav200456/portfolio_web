@@ -174,8 +174,9 @@ main { overflow-x: clip; }
   .section { padding-block: 22px; }
   .contact { min-height: calc(100vh - 120px); }
   .heading .hand { width: 100%; margin: 0; }
-  .web { height: 900px; }
-  .web .webLeaf { width: 46%; }
+  .swipe { display: flex; align-items: flex-start; gap: 14px; margin-inline: -20px; padding: 18px 20px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; text-align: left; }
+  .swipe .project { flex: 0 0 88%; scroll-snap-align: start; scroll-snap-stop: always; animation: none; }
+  .swipe .project:hover, .swipe .project:focus-within { translate: none; box-shadow: none; }
   .cover { aspect-ratio: 3 / 1; }
   .degree { padding: 18px 92px 18px 18px; }
   .seal { top: 14px; right: 12px; width: 68px; height: 68px; font-size: 0.8rem; }

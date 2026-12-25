@@ -1,21 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
-// Positions are percentages of the graph box: one layout for wide screens, one for phones.
+// Positions in the graph, as percentages of its box
 const LAYOUT = {
-  wide: {
-    root: [50, 50],
-    "AI & Data": { hub: [29, 34], leaves: [[11, 17], [31, 8], [9, 42], [50, 15], [12, 64]] },
-    "Full stack": { hub: [72, 34], leaves: [[89, 16], [90, 46], [69, 8]] },
-    "Tools & libraries": { hub: [33, 73], leaves: [[13, 87], [44, 92]] },
-    Other: { hub: [70, 72], leaves: [[87, 86]] },
-  },
-  narrow: {
-    root: [50, 4.5],
-    "AI & Data": { hub: [50, 11], leaves: [[26, 19], [74, 19], [26, 27], [74, 27], [50, 35]] },
-    "Full stack": { hub: [50, 44], leaves: [[26, 52], [74, 52], [50, 60]] },
-    "Tools & libraries": { hub: [50, 69], leaves: [[26, 77], [74, 77]] },
-    Other: { hub: [50, 87], leaves: [[50, 95]] },
-  },
+  root: [50, 50],
+  "AI & Data": { hub: [29, 34], leaves: [[11, 17], [31, 8], [9, 42], [50, 15], [12, 64]] },
+  "Full stack": { hub: [72, 34], leaves: [[89, 16], [90, 46], [69, 8]] },
+  "Tools & libraries": { hub: [33, 73], leaves: [[13, 87], [44, 92]] },
+  Other: { hub: [70, 72], leaves: [[87, 86]] },
 };
 
 const PHONE = "(max-width: 860px)";
@@ -44,8 +35,8 @@ function place(card, node) {
 
 const at = ([x, y]) => ({ left: `${x}%`, top: `${y}%` });
 
-// A project graph: the root links to categories, categories to projects,
-// and dashed lines join projects that share a technology.
+// On computers, a project graph: the root links to categories, categories to projects,
+// and dashed lines join projects that share a technology. On phones, swipe cards.
 function ProjectGraph({ categories, projects, category, onCategory, renderProject }) {
   const [selected, setSelected] = useState(null); // tapped, shown as a pop-up
   const [preview, setPreview] = useState(null); // pointed at: { project, node }
@@ -55,7 +46,6 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
   const closing = useRef(null);
   const phone = useMedia(PHONE);
   const canHover = useMedia(CAN_HOVER);
-  const layout = phone ? LAYOUT.narrow : LAYOUT.wide;
 
   useEffect(() => {
     if (selected) dialog.current.showModal();
@@ -102,7 +92,7 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
   const leaves = categories.flatMap((name) =>
     projects
       .filter((project) => project.category === name)
-      .map((project, index) => ({ project, at: layout[name].leaves[index] ?? layout[name].hub }))
+      .map((project, index) => ({ project, at: LAYOUT[name].leaves[index] ?? LAYOUT[name].hub }))
   );
 
   // Python is in too many projects to be a useful link
@@ -119,6 +109,19 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
     <line key={key} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} className={className} />
   );
 
+  if (phone) {
+    return (
+      <div className="network">
+        <p className="hand">swipe to see each project →</p>
+        <div className="swipe" role="region" aria-label="Projects, swipe sideways" tabIndex={0}>
+          {leaves.map(({ project }) => (
+            <Fragment key={project.title}>{renderProject(project)}</Fragment>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="network">
       <p className="hand">
@@ -127,19 +130,18 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
 
       <div className="web">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {/* shared-skill lines: faint on wide screens, on phones only for the pointed project */}
+          {/* shared-skill lines */}
           {shared.map(([a, b]) => {
             const lit = pointed === a.project || pointed === b.project;
-            if (phone && !lit) return null;
             return line(a.project.title + b.project.title, a.at, b.at, lit ? "shared lit" : "shared");
           })}
-          {categories.map((name) => line(name, layout.root, layout[name].hub, "trunk" + dim(name)))}
+          {categories.map((name) => line(name, LAYOUT.root, LAYOUT[name].hub, "trunk" + dim(name)))}
           {leaves.map(({ project, at: point }) =>
-            line(project.title, layout[project.category].hub, point, "trunk" + dim(project.category))
+            line(project.title, LAYOUT[project.category].hub, point, "trunk" + dim(project.category))
           )}
         </svg>
 
-        <button type="button" className="webRoot" style={at(layout.root)} onClick={() => onCategory("All")}>
+        <button type="button" className="webRoot" style={at(LAYOUT.root)} onClick={() => onCategory("All")}>
           My projects
         </button>
 
@@ -148,7 +150,7 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
               type="button"
               key={name}
               className={"webHub" + dim(name)}
-              style={at(layout[name].hub)}
+              style={at(LAYOUT[name].hub)}
               aria-pressed={category === name}
               onClick={() => onCategory(category === name ? "All" : name)}
             >

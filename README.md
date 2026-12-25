@@ -1,16 +1,73 @@
-# React + Vite
+# Bhargav KN: Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal portfolio, built with React and Vite. It presents my education, experience, projects, skills, awards and publication in a paper-and-ink style, with interactive graphs.
 
-Currently, two official plugins are available:
+## Screens
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The site has six screens, switched from the menu at the top. Each one fits the window without scrolling, except Projects & Skills on phones.
 
-## React Compiler
+| Screen | What it shows |
+| --- | --- |
+| Home | Introduction, links and a draggable graph of my skills |
+| Education | Degrees and CGPA |
+| Experience | Timeline of my roles |
+| Projects & Skills | A graph of my projects by category, with a skills list |
+| Recognition | Awards and publication |
+| Contact | Email, GitHub, LinkedIn and the role I am looking for |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The address changes with the screen (for example `#projects`), so the back button and shared links work.
 
-## Expanding the ESLint configuration
+## On desktops and laptops
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Menu:** all six links sit in one row beside my name.
+- **Skills graph:** hovering nudges a node towards the cursor. Hold the mouse button to drag it anywhere on the screen. It returns to its place 4 seconds after you pick it up.
+- **Projects graph:** "My projects" connects to four categories and their projects. Point at a project to open its full details beside it, and move onto the card to open the code. Dashed lines join projects that share a skill.
+- **Categories:** click one to highlight its projects and list its skills. Click "My projects" to show everything again.
+- **Skills band:** a moving strip of skills runs across the bottom of the home screen.
+
+## On phones
+
+- **Menu:** the links sit in two rows under my name. There is no dropdown button.
+- **Skills graph:** hold a node and drag it with your finger. It returns after 4 seconds.
+- **Projects:** instead of the graph, swipe sideways through one card per project, each showing all its details. The skills list sits below.
+- **Layout:** spacing and text are smaller, and the moving skills band is hidden. On small phones a screen is scaled down to fit, so text looks smaller. Projects & Skills is the exception: its cards stay full size, so it scrolls.
+
+"Phone" means a window up to 860 pixels wide.
+
+## Run it
+
+You need [Node.js](https://nodejs.org/) 20.19 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+npm run preview    # preview the build
+npm run lint
+```
+
+To try it on a phone, connect the phone to the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address it prints.
+
+## Edit the content
+
+All the text (profile, education, experience, projects, skills, awards) is in `src/data.js`.
+
+A new project also needs a position in the desktop graph: add one to `LAYOUT` in `src/ProjectGraph.jsx`.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `src/App.jsx` | Header and screens |
+| `src/SkillGraph.jsx` | Home screen skills graph |
+| `src/ProjectGraph.jsx` | Projects graph (desktop) and swipe cards (phone) |
+| `src/Cover.jsx` | Drawings for each project |
+| `src/Fit.jsx` | Scales a screen to fit the window |
+| `src/Skeleton.jsx`, `src/useReady.js` | Loading placeholder |
+| `src/App.css`, `src/index.css` | Styles |
+
+The like button (`src/LikeButton.jsx`) is switched off for now.
+
+## Deploy
+
+The site builds with `npm run build` and can be hosted on Vercel. Pushing to `main` triggers a new deployment if the repository is connected to Vercel.

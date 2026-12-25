@@ -180,7 +180,10 @@ function SkillGraph() {
           );
         })}
       </svg>
-      <figcaption>my skills as a knowledge graph. hover to nudge a node, or hold and drag it</figcaption>
+      <figcaption>
+        my skills as a knowledge graph. <span className="mouseOnly">hover to nudge a node, or hold and drag it</span>
+        <span className="touchOnly">hold a node and drag it</span>
+      </figcaption>
     </figure>
   );
 }

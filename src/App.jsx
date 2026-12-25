@@ -1,6 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import Cover from "./Cover";
+import Fit from "./Fit";
 import SkillGraph from "./SkillGraph";
 import ProjectGraph from "./ProjectGraph";
 import Skeleton from "./Skeleton";
@@ -206,17 +207,14 @@ function App() {
   const ready = useReady();
   const page = usePage();
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [page]);
-
   return (
     <>
       <Skeleton done={ready} />
-      <div id="top" inert={!ready}>
+      <div id="top" className="app" inert={!ready}>
         <Header page={page} />
 
-        <main>
+        <main className={page}>
+          <Fit key={page}>
           {page === "home" && (
             <>
               <Hero />
@@ -320,6 +318,7 @@ function App() {
               </p>
             </section>
           )}
+          </Fit>
         </main>
       </div>
     </>

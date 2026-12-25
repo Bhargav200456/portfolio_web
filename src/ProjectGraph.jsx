@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 // Positions in the graph, as percentages of its box
 const LAYOUT = {
@@ -8,6 +9,7 @@ const LAYOUT = {
   "Tools & libraries": { hub: [33, 73], leaves: [[13, 87], [44, 92]] },
   Other: { hub: [70, 72], leaves: [[87, 86]] },
 };
+
 
 const PHONE = "(max-width: 860px)";
 const CAN_HOVER = "(hover: hover) and (min-width: 861px)";
@@ -175,11 +177,13 @@ function ProjectGraph({ categories, projects, category, onCategory, renderProjec
           ))}
       </div>
 
-      {preview && (
-        <div ref={card} className="preview" onPointerEnter={keep} onPointerLeave={hideSoon} onFocus={keep}>
-          {renderProject(preview.project)}
-        </div>
-      )}
+      {preview &&
+        createPortal(
+          <div ref={card} className="preview" onPointerEnter={keep} onPointerLeave={hideSoon} onFocus={keep}>
+            {renderProject(preview.project)}
+          </div>,
+          document.body
+        )}
 
       {selected && (
         <dialog

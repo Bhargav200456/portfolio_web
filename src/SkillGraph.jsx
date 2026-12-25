@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // id: [x, y, kind]
 const start = {
@@ -20,6 +20,11 @@ const start = {
   SQL: [385, 390],
 };
 
+const HOLD_MS = 4000; // a dragged node goes home after this long
+const REACH = 55; // how close the cursor must be for a node to lean to it
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
 const links = [
   ["Me", "AI & Data"], ["Me", "Full stack"], ["Me", "Tools"],
   ...["LangGraph", "RAG", "NLP", "LLMs", "Neo4j", "Python"].map((n) => ["AI & Data", n]),
@@ -30,26 +35,110 @@ const links = [
 function SkillGraph() {
   const svg = useRef(null);
   const [nodes, setNodes] = useState(start);
-  const [active, setActive] = useState(null);
-  const [dragging, setDragging] = useState(null);
+  const [hovered, setHovered] = useState(null);
+  const [held, setHeld] = useState(null);
+  const current = useRef(start); // where each node is now
+  const targets = useRef({ ...start }); // where each node is heading
+  const frame = useRef(null);
+  const timer = useRef(null);
+  const active = held ?? hovered;
 
   const near = (id) =>
     !active || id === active || links.some((l) => l.includes(id) && l.includes(active));
 
-  const move = (event) => {
-    if (!dragging) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
-      svg.current.getScreenCTM().inverse()
-    );
-    const x = Math.min(450, Math.max(50, point.x));
-    const y = Math.min(460, Math.max(25, point.y));
-    setNodes((all) => ({ ...all, [dragging]: [x, y, all[dragging][2]] }));
+  // Ease every node towards its target until they all arrive
+  const glide = () => {
+    if (frame.current) return;
+
+    const step = () => {
+      let moving = false;
+      current.current = Object.fromEntries(
+        Object.entries(current.current).map(([id, [x, y, kind]]) => {
+          const [tx, ty] = targets.current[id];
+          const done = Math.abs(tx - x) < 0.5 && Math.abs(ty - y) < 0.5;
+          if (!done) moving = true;
+          return [id, done ? [tx, ty, kind] : [x + (tx - x) * 0.25, y + (ty - y) * 0.25, kind]];
+        })
+      );
+      setNodes(current.current);
+      frame.current = moving ? requestAnimationFrame(step) : null;
+    };
+    frame.current = requestAnimationFrame(step);
   };
 
-  const release = () => {
-    setDragging(null);
-    setActive(null);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+      clearTimeout(timer.current);
+    },
+    []
+  );
+
+  const toGraph = (x, y) => new DOMPoint(x, y).matrixTransform(svg.current.getScreenCTM().inverse());
+
+  // Hovering only nudges a node. Move away and it goes back, so there is nothing to let go of.
+  const hover = (event) => {
+    if (held || event.pointerType !== "mouse") return;
+    const point = toGraph(event.clientX, event.clientY);
+    const distance = (id) => Math.hypot(start[id][0] - point.x, start[id][1] - point.y);
+    const id = Object.keys(start).sort((a, b) => distance(a) - distance(b))[0];
+    const next = distance(id) < REACH ? id : null;
+
+    if (hovered && hovered !== next) targets.current[hovered] = start[hovered];
+    if (next) targets.current[next] = [point.x, point.y];
+    setHovered(next);
+    glide();
   };
+
+  const leave = () => {
+    if (held || !hovered) return;
+    targets.current[hovered] = start[hovered];
+    setHovered(null);
+    glide();
+  };
+
+  const pickUp = (id) => {
+    clearTimeout(timer.current);
+    setHeld(id);
+    timer.current = setTimeout(() => {
+      setHeld(null);
+      setHovered(null);
+      targets.current = { ...start };
+      glide();
+    }, HOLD_MS);
+  };
+
+  // While the button (or finger) is down the node follows it anywhere on screen
+  useEffect(() => {
+    if (!held) return;
+
+    const move = (event) => {
+      const top = document.querySelector(".header").getBoundingClientRect().bottom;
+      const point = toGraph(
+        clamp(event.clientX, 50, document.documentElement.clientWidth - 50),
+        clamp(event.clientY, top + 24, window.innerHeight - 24)
+      );
+      targets.current[held] = [point.x, point.y];
+      current.current = { ...current.current, [held]: [point.x, point.y, current.current[held][2]] };
+      setNodes(current.current);
+    };
+
+    const drop = () => {
+      setHeld(null);
+      setHovered(null);
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
+
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+    };
+  }, [held]);
 
   return (
     <figure className="graph">
@@ -58,9 +147,8 @@ function SkillGraph() {
         viewBox="0 0 500 480"
         role="img"
         aria-label="Knowledge graph of my skills: AI and data, full stack, and tools"
-        onPointerMove={move}
-        onPointerUp={release}
-        onPointerCancel={release}
+        onPointerMove={hover}
+        onPointerLeave={leave}
       >
         {links.map(([a, b]) => (
           <line
@@ -81,12 +169,9 @@ function SkillGraph() {
               key={id}
               transform={`translate(${x} ${y})`}
               className={`node ${kind}${near(id) ? "" : " faded"}`}
-              onPointerEnter={() => !dragging && setActive(id)}
-              onPointerLeave={() => !dragging && setActive(null)}
               onPointerDown={(event) => {
-                event.currentTarget.releasePointerCapture(event.pointerId);
-                setDragging(id);
-                setActive(id);
+                event.preventDefault();
+                pickUp(id);
               }}
             >
               <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={height / 2} />
@@ -95,7 +180,7 @@ function SkillGraph() {
           );
         })}
       </svg>
-      <figcaption>my skills as a knowledge graph. go on, drag one</figcaption>
+      <figcaption>my skills as a knowledge graph. hover to nudge a node, or hold and drag it</figcaption>
     </figure>
   );
 }

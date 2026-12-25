@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import Cover from "./Cover";
 import SkillGraph from "./SkillGraph";
+import ProjectGraph from "./ProjectGraph";
 import Skeleton from "./Skeleton";
 import useReady from "./useReady";
 import {
@@ -150,14 +151,11 @@ function ProjectCard({ project, number }) {
         <p>{summary}</p>
 
         {points && (
-          <details>
-            <summary>Details</summary>
-            <ul>
-              {points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </details>
+          <ul className="points">
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
         )}
 
         <ul className="tags">
@@ -177,44 +175,28 @@ function ProjectCard({ project, number }) {
 }
 
 function Projects() {
-  const [filter, setFilter] = useState("All");
-  const visible = projects.filter((p) => filter === "All" || p.category === filter);
-  const toolkit =
-    filter === "All" ? allSkills : skills[filter];
+  const [category, setCategory] = useState("All");
+  const toolkit = skills[category] ?? allSkills;
 
   return (
     <Section id="projects" number="03" title="Projects & Skills" note="things I've built, and what I built them with">
-      <div className="work">
-        <div className="filters" role="group" aria-label="Filter projects">
-          {categories.map((category) => (
-            <button
-              type="button"
-              key={category}
-              className={category === filter ? "active" : ""}
-              aria-pressed={category === filter}
-              onClick={() => setFilter(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div className="projectGrid">
-          {visible.map((project) => (
-            <ProjectCard key={project.title} project={project} number={projects.indexOf(project) + 1} />
-          ))}
-        </div>
-
-        {toolkit && (
-          <div className="toolkit">
-            <h3>Skills</h3>
-            <ul>
-              {toolkit.map((skill) => (
-                <li key={skill}>{skill}</li>
-              ))}
-            </ul>
-          </div>
+      <ProjectGraph
+        categories={categories.slice(1)}
+        projects={projects}
+        category={category}
+        onCategory={setCategory}
+        renderProject={(project) => (
+          <ProjectCard project={project} number={projects.indexOf(project) + 1} />
         )}
+      />
+
+      <div className="toolkit">
+        <h3>Skills</h3>
+        <ul>
+          {toolkit.map((skill) => (
+            <li key={skill}>{skill}</li>
+          ))}
+        </ul>
       </div>
     </Section>
   );
